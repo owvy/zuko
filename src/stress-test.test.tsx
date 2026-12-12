@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { act, render, screen } from '@testing-library/react';
 
 import { zStore } from './index';
@@ -227,10 +225,10 @@ describe('stress-test: reactive option performance', () => {
 		expect(reactiveRenderCounter.ReactiveChild).toBe(1 + renderTimes * 2);
 
 		// Verify final values - reactive props updated
-		expect(screen.getByTestId('count').textContent).toBe(`${renderTimes}`);
+		expect(screen.getByTestId('count').textContent).toBe(String(renderTimes));
 		expect(screen.getByTestId('name').textContent).toBe(`Name-${renderTimes}`);
 		expect(screen.getByTestId('age').textContent).toBe('20'); // Not reactive, stays initial
-		expect(screen.getByTestId('double').textContent).toBe(`${renderTimes * 2}`); // Computed from count
+		expect(screen.getByTestId('double').textContent).toBe(String(renderTimes * 2)); // Computed from count
 	});
 
 	it('should NOT re-render child when only non-reactive props change', () => {
@@ -353,8 +351,8 @@ describe('stress-test: reactive option performance', () => {
 		expect(reactiveRenderCounter.MultiReactiveChild).toBe(1 + renderTimes * 2);
 
 		// Verify final values - all should be updated
-		expect(screen.getByTestId('count').textContent).toBe(`${renderTimes}`);
+		expect(screen.getByTestId('count').textContent).toBe(String(renderTimes));
 		expect(screen.getByTestId('name').textContent).toBe(`Name-${renderTimes}`);
-		expect(screen.getByTestId('value').textContent).toBe(`${renderTimes * 10}`);
+		expect(screen.getByTestId('value').textContent).toBe(String(renderTimes * 10));
 	});
 });

@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { act, render, screen } from '@testing-library/react';
 
 import { zStore } from './index';
@@ -556,8 +554,8 @@ describe(zStore.name, () => {
 		it('should batch all changes into single setState call', () => {
 			const Store = zStore('test').state({ count: 0, name: '', age: 0 });
 			const [Provider, useStore] = Store.createContext();
-			let setStateCallCount = 0;
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			let stateUpdateCount = 0;
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the store is captured from inside a component for spying
 			let testStore: any;
 
 			const Child = () => {
@@ -585,7 +583,7 @@ describe(zStore.name, () => {
 					testStore = store;
 					const originalSetState = store.setState.bind(store);
 					store.setState = ((...args: Parameters<typeof originalSetState>) => {
-						setStateCallCount++;
+						stateUpdateCount++;
 
 						return originalSetState(...args);
 					}) as typeof store.setState;
@@ -600,13 +598,13 @@ describe(zStore.name, () => {
 
 			const { rerender } = render(<TestComponent age={20} count={1} name="Alice" />);
 
-			const initialCalls = setStateCallCount;
+			const initialCalls = stateUpdateCount;
 
 			// Update all three reactive keys at once
 			rerender(<TestComponent age={30} count={2} name="Bob" />);
 
 			// Should only call setState once for all three changes (batched)
-			expect(setStateCallCount).toBe(initialCalls + 1);
+			expect(stateUpdateCount).toBe(initialCalls + 1);
 
 			// Verify the values were updated correctly
 			expect(screen.getByTestId('count')).toHaveTextContent('2');
@@ -995,7 +993,7 @@ describe('setState', () => {
 		expect(state.count).toBe(0);
 		expect(state.$computed.double).toBe(0);
 		// `useActions()` reads actions from state, so they must survive a replace.
-		expect((store.getState() as Record<string, unknown>).$actions).toBe(actions);
+		expect((store.getState() as Record<string, unknown>)['$actions']).toBe(actions);
 	});
 
 	it('does not notify when the updater returns the same state', () => {
@@ -1047,7 +1045,9 @@ describe('subscribe option', () => {
 				subscribe: (effect) =>
 					effect(
 						(s) => s.count,
-						() => seen.push(label),
+						() => {
+							seen.push(label);
+						},
 					),
 			});
 			stores.push(store);
@@ -1055,10 +1055,10 @@ describe('subscribe option', () => {
 		};
 
 		const { rerender } = render(<TestComponent label="first" />);
-		const subscribeSpy = vi.spyOn(stores[0], 'subscribe');
+		const subscribeSpy = vi.spyOn(stores[0]!, 'subscribe');
 		rerender(<TestComponent label="second" />);
 
-		act(() => stores[0].setState({ count: 1 }));
+		act(() => stores[0]!.setState({ count: 1 }));
 		expect(seen).toEqual(['second']);
 		expect(subscribeSpy).not.toHaveBeenCalled();
 	});

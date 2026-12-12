@@ -41,6 +41,12 @@ describe('types', () => {
 		void withActions.actions;
 		// @ts-expect-error - builder must start with `.state()`
 		void zStore('no-state').createStore;
+
+		expectTypeOf(base).not.toHaveProperty('state');
+		expectTypeOf(base).toHaveProperty('computed');
+		expectTypeOf(withActions).not.toHaveProperty('computed');
+		expectTypeOf(withActions).not.toHaveProperty('actions');
+		expectTypeOf(zStore('no-state')).not.toHaveProperty('createStore');
 	});
 
 	it('rejects unknown keys and wrong value types', () => {
@@ -77,7 +83,7 @@ describe('types', () => {
 
 		const NoContext = zStore('no-ctx')
 			.state({ count: 0 })
-			.actions((set, get, context) => {
+			.actions((_set, _get, context) => {
 				expectTypeOf(context).toEqualTypeOf<unknown>();
 				return {};
 			});
