@@ -2,12 +2,14 @@
   "name": "@owvy/zuko",
   "description": "Structured zustand stores: state, computed values and actions with typed React bindings",
   "version": "0.1.0",
-  "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "author": "owvy (https://github.com/owvy)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/owvy/zuko.git"
   },
+  "homepage": "https://github.com/owvy/zuko#readme",
+  "bugs": "https://github.com/owvy/zuko/issues",
   "keywords": [
     "zustand",
     "react",
@@ -15,9 +17,10 @@
     "store",
     "computed"
   ],
+  "type": "commonjs",
   "sideEffects": false,
   "engines": {
-    "node": "^22.18.0 || >=24.11.0"
+    "node": ">=22"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -36,7 +39,10 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",
@@ -49,7 +55,13 @@
     "lint:tsc": "tsc --noEmit",
     "lint:prettier": "prettier --check .",
     "lint": "npm run lint:eslint && npm run lint:tsc && npm run lint:prettier",
-    "format": "prettier --write . && eslint --fix ."
+    "format": "prettier --write . && eslint --fix .",
+    "prepublishOnly": "npm run lint && npm test && npm run build && npm run test:dist"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/",
+    "provenance": true
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
