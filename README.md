@@ -3,12 +3,10 @@
 Structured [zustand](https://github.com/pmndrs/zustand) stores for React: define **state**, **computed values** and **actions** in one typed chain, and get a Provider and hooks for free.
 
 ```bash
-npm install github:owvy/zuko
+npm install @owvy/zuko zustand
 ```
 
-> [!NOTE]
-> Not published to npm yet. Installing from GitHub builds the package automatically.
-> Peer dependencies: `react` 18 or 19, `zustand` 5.
+Peer dependencies: `react` 18 or 19, `zustand` 5. Ships ESM and CJS with types.
 
 ## Quick start
 
@@ -325,6 +323,10 @@ Exported for writing helpers around a store:
 ### Limitations
 
 - zustand middleware (`devtools`, `persist`, `immer`) can't be applied to zuko stores yet.
+
+## License
+
+MIT
 
 ## Development
 

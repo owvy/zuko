@@ -2,7 +2,7 @@
 
 ## 0.1.0
 
-Initial release.
+Initial release, published to npm as `@owvy/zuko`.
 
 - Builder API: `zStore(name).state(...).computed(...).actions(...)`, with call order enforced by the types.
 - `createStore()` for plain stores and `useCreateStore()` for one store per component instance.
