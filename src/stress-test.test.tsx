@@ -133,7 +133,7 @@ describe('stress-test', () => {
 			act(() => screen.getByText('increment').click());
 		}
 
-		expect(renderCounter).toEqual({
+		expect(renderCounter).toStrictEqual({
 			ComponentWithName: 1,
 			ComponentWithDoubleCount: 51,
 			ComponentWithCount: 51,
@@ -154,7 +154,7 @@ describe('stress-test', () => {
 			act(() => screen.getByText('new name').click());
 		}
 
-		expect(renderCounter).toEqual({
+		expect(renderCounter).toStrictEqual({
 			ComponentWithDoubleCount: 1,
 			ComponentWithCount: 1,
 			ComponentWithSecretName: 51,
@@ -180,14 +180,14 @@ describe('stress-test: reactive option performance', () => {
 				},
 			}));
 
-		const [Provider, useStore] = ReactiveStore.createContext();
+		const [ReactiveProvider, useReactiveStore] = ReactiveStore.createContext();
 
 		const ReactiveChild = () => {
 			reactiveRenderCounter.ReactiveChild++;
-			const count = useStore((state) => state.count);
-			const name = useStore((state) => state.name);
-			const age = useStore((state) => state.age);
-			const doubleCount = useStore((state) => state.$computed.doubleCount);
+			const count = useReactiveStore((state) => state.count);
+			const name = useReactiveStore((state) => state.name);
+			const age = useReactiveStore((state) => state.age);
+			const doubleCount = useReactiveStore((state) => state.$computed.doubleCount);
 
 			return (
 				<div>
@@ -206,9 +206,9 @@ describe('stress-test: reactive option performance', () => {
 			});
 
 			return (
-				<Provider store={store}>
+				<ReactiveProvider store={store}>
 					<ReactiveChild />
-				</Provider>
+				</ReactiveProvider>
 			);
 		};
 
@@ -241,13 +241,13 @@ describe('stress-test: reactive option performance', () => {
 			staticId: '',
 		});
 
-		const [Provider, useStore] = ReactiveStore.createContext();
+		const [ReactiveProvider, useReactiveStore] = ReactiveStore.createContext();
 
 		const NonReactiveChild = () => {
 			reactiveRenderCounter.NonReactiveChild++;
-			const count = useStore((state) => state.count);
-			const age = useStore((state) => state.age);
-			const staticId = useStore((state) => state.staticId);
+			const count = useReactiveStore((state) => state.count);
+			const age = useReactiveStore((state) => state.age);
+			const staticId = useReactiveStore((state) => state.staticId);
 
 			return (
 				<div>
@@ -265,9 +265,9 @@ describe('stress-test: reactive option performance', () => {
 			});
 
 			return (
-				<Provider store={store}>
+				<ReactiveProvider store={store}>
 					<NonReactiveChild />
-				</Provider>
+				</ReactiveProvider>
 			);
 		};
 
@@ -308,13 +308,13 @@ describe('stress-test: reactive option performance', () => {
 
 		const ReactiveStore = zStore('reactive-stress-3').state({ count: 0, name: '', value: 0 });
 
-		const [Provider, useStore] = ReactiveStore.createContext();
+		const [ReactiveProvider, useReactiveStore] = ReactiveStore.createContext();
 
 		const MultiReactiveChild = () => {
 			reactiveRenderCounter.MultiReactiveChild++;
-			const count = useStore((state) => state.count);
-			const name = useStore((state) => state.name);
-			const value = useStore((state) => state.value);
+			const count = useReactiveStore((state) => state.count);
+			const name = useReactiveStore((state) => state.name);
+			const value = useReactiveStore((state) => state.value);
 
 			return (
 				<div>
@@ -332,9 +332,9 @@ describe('stress-test: reactive option performance', () => {
 			});
 
 			return (
-				<Provider store={store}>
+				<ReactiveProvider store={store}>
 					<MultiReactiveChild />
-				</Provider>
+				</ReactiveProvider>
 			);
 		};
 

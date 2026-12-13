@@ -6,5 +6,7 @@ const [store, actions] = zStore('smoke')
 	.actions((set, get) => ({ increment: () => set({ count: get().count + 1 }) }))
 	.createStore();
 actions.increment();
-if (store.getState().count !== 2) throw new Error('cjs build: unexpected state');
+if (store.getState().count !== 2) {
+	throw new Error('cjs build: unexpected state');
+}
 console.log('cjs ok');

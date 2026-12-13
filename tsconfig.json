@@ -1,5 +1,5 @@
 {
-  "extends": "@owvy/tsconfig/react.json",
+  "extends": "@owvy/config/tsconfig/react.json",
   "compilerOptions": {
     "types": ["vitest/globals", "@testing-library/jest-dom"]
   },

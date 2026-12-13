@@ -45,7 +45,9 @@ const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : us
  * so a value is computed at most once per snapshot and keeps a stable identity until state changes.
  */
 function deriveComputed(computed: AnyComputedFn | undefined, state: AnyState): object {
-	if (!computed) return EMPTY;
+	if (!computed) {
+		return EMPTY;
+	}
 
 	const definition = computed(() => state);
 	const result: Record<string, unknown> = {};
@@ -89,9 +91,11 @@ function build(name: string, config: Config): ZStore<any, any, any, any> {
 			const set: AnyStore['setState'] = (partial, replace) => {
 				rawSet((prev) => {
 					const patch = typeof partial === 'function' ? partial(prev) : partial;
-					if (Object.is(patch, prev)) return prev;
+					if (Object.is(patch, prev)) {
+						return prev;
+					}
 
-					const next: AnyState = { ...(!replace && prev), ...patch, $actions: prev.$actions };
+					const next: AnyState = { ...(replace !== true && prev), ...patch, $actions: prev.$actions };
 					next.$computed = deriveComputed(config.computed, next);
 					return next;
 				}, true);
@@ -120,13 +124,19 @@ function build(name: string, config: Config): ZStore<any, any, any, any> {
 		useIsomorphicLayoutEffect(() => {
 			const before = previousRef.current;
 			previousRef.current = initialState;
-			if (!reactive || !initialState) return;
+			if (!reactive || !initialState) {
+				return;
+			}
 
 			const updates: AnyState = {};
 			for (const key of reactive) {
-				if (!shallow(initialState[key], before?.[key])) updates[key] = initialState[key];
+				if (!shallow(initialState[key], before?.[key])) {
+					updates[key] = initialState[key];
+				}
 			}
-			if (Object.keys(updates).length > 0) store.setState(updates);
+			if (Object.keys(updates).length > 0) {
+				store.setState(updates);
+			}
 		});
 
 		// Collect effects from the latest `subscribe` each render so callbacks never go stale,
@@ -146,7 +156,9 @@ function build(name: string, config: Config): ZStore<any, any, any, any> {
 					for (const { selector, callback } of effectsRef.current) {
 						const next = selector(state);
 						const before = selector(prev);
-						if (!shallow(next, before)) callback(next, before);
+						if (!shallow(next, before)) {
+							callback(next, before);
+						}
 					}
 				}),
 			[store],
@@ -160,7 +172,9 @@ function build(name: string, config: Config): ZStore<any, any, any, any> {
 
 		function useStoreApi() {
 			const store = useContext(Context);
-			if (!store) throw new Error(`${name}: Missing Provider`);
+			if (!store) {
+				throw new Error(`${name}: Missing Provider`);
+			}
 			return store;
 		}
 
@@ -175,6 +189,7 @@ function build(name: string, config: Config): ZStore<any, any, any, any> {
 		return [Provider, useStore, useActions] as const;
 	}
 
+	// eslint-disable-next-line @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-unsafe-type-assertion -- the one place untyped internals are exposed through the typed public API in ./types
 	return {
 		computed: (computed: AnyComputedFn) => build(name, { ...config, computed }),
 		actions: (actions: AnyActionsFn) => build(name, { ...config, actions }),
