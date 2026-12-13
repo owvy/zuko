@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { act, render, screen } from '@testing-library/react';
 
 import { zStore } from './index';
@@ -424,9 +422,9 @@ describe(zStore.name, () => {
 				return <div data-testid="items">{storeItems.join(',')}</div>;
 			};
 
-			const TestComponent = ({ items }: { items: string[] }) => {
+			const TestComponent = ({ items: itemsProp }: { items: string[] }) => {
 				const store = Store.useCreateStore({
-					initialState: { items },
+					initialState: { items: itemsProp },
 					reactive: ['items'],
 				});
 
@@ -485,7 +483,7 @@ describe(zStore.name, () => {
 				return (
 					<div>
 						<div data-testid="count">{storeCount}</div>
-						<div data-testid="name">{storeName || 'empty'}</div>
+						<div data-testid="name">{storeName === '' ? 'empty' : storeName}</div>
 					</div>
 				);
 			};
@@ -556,9 +554,8 @@ describe(zStore.name, () => {
 		it('should batch all changes into single setState call', () => {
 			const Store = zStore('test').state({ count: 0, name: '', age: 0 });
 			const [Provider, useStore] = Store.createContext();
-			let setStateCallCount = 0;
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			let testStore: any;
+			let stateUpdateCount = 0;
+			let testStore: ReturnType<typeof Store.useCreateStore> | undefined;
 
 			const Child = () => {
 				const storeCount = useStore((state) => state.count);
@@ -581,11 +578,11 @@ describe(zStore.name, () => {
 				});
 
 				// Spy on setState on first render only
-				if (!testStore) {
+				if (testStore === undefined) {
 					testStore = store;
 					const originalSetState = store.setState.bind(store);
 					store.setState = ((...args: Parameters<typeof originalSetState>) => {
-						setStateCallCount++;
+						stateUpdateCount++;
 
 						return originalSetState(...args);
 					}) as typeof store.setState;
@@ -600,13 +597,13 @@ describe(zStore.name, () => {
 
 			const { rerender } = render(<TestComponent age={20} count={1} name="Alice" />);
 
-			const initialCalls = setStateCallCount;
+			const initialCalls = stateUpdateCount;
 
 			// Update all three reactive keys at once
 			rerender(<TestComponent age={30} count={2} name="Bob" />);
 
 			// Should only call setState once for all three changes (batched)
-			expect(setStateCallCount).toBe(initialCalls + 1);
+			expect(stateUpdateCount).toBe(initialCalls + 1);
 
 			// Verify the values were updated correctly
 			expect(screen.getByTestId('count')).toHaveTextContent('2');
@@ -918,8 +915,8 @@ describe('builder', () => {
 		const A = Base.actions((set) => ({ a: () => set({ count: 1 }) }));
 		const B = Base.actions((set) => ({ b: () => set({ count: 2 }) }));
 
-		expect(Object.keys(A.createStore()[1])).toEqual(['a']);
-		expect(Object.keys(B.createStore()[1])).toEqual(['b']);
+		expect(Object.keys(A.createStore()[1])).toStrictEqual(['a']);
+		expect(Object.keys(B.createStore()[1])).toStrictEqual(['b']);
 	});
 });
 
@@ -955,7 +952,7 @@ describe('computed', () => {
 
 		actions.increment();
 		expect(store.getState().$computed.upper).not.toBe(first);
-		expect(store.getState().$computed.upper).toEqual(['A', 'B']);
+		expect(store.getState().$computed.upper).toStrictEqual(['A', 'B']);
 	});
 
 	it('keeps previous snapshot values for the previous state', () => {
@@ -995,7 +992,7 @@ describe('setState', () => {
 		expect(state.count).toBe(0);
 		expect(state.$computed.double).toBe(0);
 		// `useActions()` reads actions from state, so they must survive a replace.
-		expect((store.getState() as Record<string, unknown>).$actions).toBe(actions);
+		expect((store.getState() as Record<string, unknown>)['$actions']).toBe(actions);
 	});
 
 	it('does not notify when the updater returns the same state', () => {
@@ -1047,7 +1044,9 @@ describe('subscribe option', () => {
 				subscribe: (effect) =>
 					effect(
 						(s) => s.count,
-						() => seen.push(label),
+						() => {
+							seen.push(label);
+						},
 					),
 			});
 			stores.push(store);
@@ -1055,11 +1054,11 @@ describe('subscribe option', () => {
 		};
 
 		const { rerender } = render(<TestComponent label="first" />);
-		const subscribeSpy = vi.spyOn(stores[0], 'subscribe');
+		const subscribeSpy = vi.spyOn(stores[0]!, 'subscribe');
 		rerender(<TestComponent label="second" />);
 
-		act(() => stores[0].setState({ count: 1 }));
-		expect(seen).toEqual(['second']);
+		act(() => stores[0]!.setState({ count: 1 }));
+		expect(seen).toStrictEqual(['second']);
 		expect(subscribeSpy).not.toHaveBeenCalled();
 	});
 

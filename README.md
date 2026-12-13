@@ -332,8 +332,11 @@ MIT
 
 ```bash
 npm install
+npm run lint       # eslint + prettier (shared @owvy configs)
+npm run typecheck  # strict TypeScript, incl. isolatedDeclarations for src
 npm test           # unit and type tests
-npm run lint       # eslint, tsc, prettier
 npm run build      # build dist/
 npm run test:dist  # check the built package loads (ESM and CJS)
 ```
+
+Releases are automated: PR titles follow [Conventional Commits](https://www.conventionalcommits.org/), and merging the release PR opened by release-please publishes to npm. See [owvy/.github](https://github.com/owvy/.github).
