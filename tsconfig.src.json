@@ -1,5 +1,5 @@
 {
-  "extends": "@owvy/tsconfig/react-lib.json",
+  "extends": "@owvy/config/tsconfig/react-lib.json",
   "compilerOptions": { "types": [] },
   "include": ["src"],
   "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]

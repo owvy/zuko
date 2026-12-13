@@ -422,9 +422,9 @@ describe(zStore.name, () => {
 				return <div data-testid="items">{storeItems.join(',')}</div>;
 			};
 
-			const TestComponent = ({ items }: { items: string[] }) => {
+			const TestComponent = ({ items: itemsProp }: { items: string[] }) => {
 				const store = Store.useCreateStore({
-					initialState: { items },
+					initialState: { items: itemsProp },
 					reactive: ['items'],
 				});
 
@@ -483,7 +483,7 @@ describe(zStore.name, () => {
 				return (
 					<div>
 						<div data-testid="count">{storeCount}</div>
-						<div data-testid="name">{storeName || 'empty'}</div>
+						<div data-testid="name">{storeName === '' ? 'empty' : storeName}</div>
 					</div>
 				);
 			};
@@ -555,8 +555,7 @@ describe(zStore.name, () => {
 			const Store = zStore('test').state({ count: 0, name: '', age: 0 });
 			const [Provider, useStore] = Store.createContext();
 			let stateUpdateCount = 0;
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the store is captured from inside a component for spying
-			let testStore: any;
+			let testStore: ReturnType<typeof Store.useCreateStore> | undefined;
 
 			const Child = () => {
 				const storeCount = useStore((state) => state.count);
@@ -579,7 +578,7 @@ describe(zStore.name, () => {
 				});
 
 				// Spy on setState on first render only
-				if (!testStore) {
+				if (testStore === undefined) {
 					testStore = store;
 					const originalSetState = store.setState.bind(store);
 					store.setState = ((...args: Parameters<typeof originalSetState>) => {
@@ -916,8 +915,8 @@ describe('builder', () => {
 		const A = Base.actions((set) => ({ a: () => set({ count: 1 }) }));
 		const B = Base.actions((set) => ({ b: () => set({ count: 2 }) }));
 
-		expect(Object.keys(A.createStore()[1])).toEqual(['a']);
-		expect(Object.keys(B.createStore()[1])).toEqual(['b']);
+		expect(Object.keys(A.createStore()[1])).toStrictEqual(['a']);
+		expect(Object.keys(B.createStore()[1])).toStrictEqual(['b']);
 	});
 });
 
@@ -953,7 +952,7 @@ describe('computed', () => {
 
 		actions.increment();
 		expect(store.getState().$computed.upper).not.toBe(first);
-		expect(store.getState().$computed.upper).toEqual(['A', 'B']);
+		expect(store.getState().$computed.upper).toStrictEqual(['A', 'B']);
 	});
 
 	it('keeps previous snapshot values for the previous state', () => {
@@ -1059,7 +1058,7 @@ describe('subscribe option', () => {
 		rerender(<TestComponent label="second" />);
 
 		act(() => stores[0]!.setState({ count: 1 }));
-		expect(seen).toEqual(['second']);
+		expect(seen).toStrictEqual(['second']);
 		expect(subscribeSpy).not.toHaveBeenCalled();
 	});
 

@@ -2,3 +2,5 @@ node_modules
 dist
 coverage
 package-lock.json
+**/CHANGELOG.md
+.release-please-manifest.json
