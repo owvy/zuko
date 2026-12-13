@@ -1,7 +1,7 @@
 {
   "name": "@owvy/zuko",
   "description": "Structured zustand stores: state, computed values and actions with typed React bindings",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "author": "owvy (https://github.com/owvy)",
   "repository": {
